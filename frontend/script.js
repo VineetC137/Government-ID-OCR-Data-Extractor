@@ -1,4 +1,7 @@
-const API_URL = 'http://localhost:7000/api';
+// Auto-detect API URL based on environment
+const API_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+    ? 'http://localhost:7000/api' 
+    : `${window.location.protocol}//${window.location.host}/api`;
 
 let selectedFile = null;
 let processingController = null;

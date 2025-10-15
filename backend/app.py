@@ -8,8 +8,17 @@ from datetime import datetime
 from ocr_processor import OCRProcessor
 from extractors import AadharExtractor, PANExtractor, DrivingLicenseExtractor
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder='../frontend', static_url_path='')
 CORS(app)
+
+# Serve frontend files
+@app.route('/')
+def serve_frontend():
+    return send_from_directory('../frontend', 'index.html')
+
+@app.route('/<path:path>')
+def serve_static_files(path):
+    return send_from_directory('../frontend', path)
 
 # Configuration
 UPLOAD_FOLDER = 'uploads'
@@ -141,5 +150,10 @@ def get_history():
 if __name__ == '__main__':
     print("Starting OCR Document Extractor API...")
     print("Make sure Tesseract OCR is installed on your system")
-    print("Server running on http://localhost:7000")
-    app.run(debug=True, host='0.0.0.0', port=7000)
+    
+    # Get port from environment variable for deployment platforms
+    port = int(os.environ.get('PORT', 7000))
+    debug = os.environ.get('FLASK_ENV') != 'production'
+    
+    print(f"Server running on port {port}")
+    app.run(debug=debug, host='0.0.0.0', port=port)
